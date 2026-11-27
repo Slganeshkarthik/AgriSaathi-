@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dealer directory | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+  <script defer src="{{ url_for('static', filename='dealer-directory.js') }}"></script>
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=('home', 'cart')) }}
+  <main class="site-shell">
+    <header class="site-masthead">
+      <h1 class="site-heading">Dealer directory</h1>
+      <p>Find a dealer by product category, name, or location and contact them directly.</p>
+    </header>
+    <div class="dealer-tools" id="dealer-tools" hidden>
+      <label class="site-form-field" for="dealer-search">Find a dealer
+        <input id="dealer-search" type="search" placeholder="Name, product, location, or pincode">
+      </label>
+      <div class="dealer-categories" role="group" aria-label="Dealer categories">
+        <button class="site-button site-button--outline" type="button" data-category="" aria-pressed="true">All dealers</button>
+        {% for category in dealers %}
+          <button class="site-button site-button--outline" type="button" data-category="{{ category }}" aria-pressed="false">{{ category|capitalize }}</button>
+        {% endfor %}
+      </div>
+      <p class="site-status" id="dealer-count" role="status"></p>
+    </div>
+    <div class="dealer-grid">
+      {% for category, entries in dealers.items() %}
+        {% for dealer in entries %}
+          <article class="site-panel dealer-card" data-category="{{ category }}">
+            <p class="site-chip">{{ category|capitalize }}</p>
+            <h2>{{ dealer.name }}</h2>
+            {% if dealer.contact %}<p class="site-muted">{{ dealer.contact }}</p>{% endif %}
+            {% if dealer.location or dealer.pincode %}
+              <p class="site-muted">{{ [dealer.location, dealer.pincode]|select|join(' · ') }}</p>
+            {% endif %}
+            {% if dealer.products %}
+              <ul class="dealer-tags" aria-label="Products">
+                {% for product in dealer.products %}<li>{{ product }}</li>{% endfor %}
+              </ul>
+            {% endif %}
+            <div class="site-actions">
+              {% if dealer.phone %}<a class="site-button" href="tel:{{ dealer.phone }}">Call {{ dealer.phone }}</a>{% endif %}
+              {% if dealer.email %}<a class="site-button site-button--outline" href="mailto:{{ dealer.email }}">Email dealer</a>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      {% endfor %}
+    </div>
+    <section class="site-panel site-empty" id="dealer-empty"{% if dealers %} hidden{% endif %}>
+      <h2>No matching dealers</h2>
+      <p>Try a different search or category.</p>
+      <button class="site-button site-button--outline" id="dealer-reset" type="button" hidden>Clear filters</button>
+    </section>
+  </main>
+</body>
+</html>

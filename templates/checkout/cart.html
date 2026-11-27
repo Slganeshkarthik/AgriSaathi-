@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your cart | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+  <script defer src="{{ url_for('static', filename='basket.js') }}"></script>
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=('home',)) }}
+  <main class="site-shell">
+    <header class="site-intro">
+      <h1 class="site-heading">Your cart</h1>
+      <p>Review your items before checkout.</p>
+    </header>
+    <div class="basket-layout">
+      <section aria-label="Cart items">
+        <div class="basket-items" id="cartItems"></div>
+        <div class="site-panel site-empty" id="cartEmpty" hidden>
+          <h2>Your cart is empty</h2>
+          <p>Browse produce and supplies to get started.</p>
+          <a class="site-button" href="{{ url_for('storefront.home', force='true') }}">Shop produce</a>
+          <a class="site-button site-button--outline" href="{{ url_for('storefront.load_products') }}">Farm supplies</a>
+        </div>
+        <div class="basket-notice site-actions">
+          <p id="cartNotice" class="site-status" role="status" aria-atomic="true"></p>
+          <button class="site-button site-button--outline" id="undoRemove" type="button" hidden>Undo removal</button>
+        </div>
+        <noscript><p>Enable JavaScript to see your cart.</p></noscript>
+      </section>
+      <aside class="basket-aside">
+        <section class="site-panel" id="cartSummary" hidden>
+          <h2>Order summary</h2>
+          <p class="site-muted" id="cartQuantity"></p>
+          <div class="basket-total"><span>Subtotal</span><strong id="cartTotal"></strong></div>
+          <div class="site-actions">
+            <a id="checkoutBtn" class="site-button" href="{{ url_for('checkout.checkout') }}">Continue to checkout</a>
+            <a class="site-button site-button--outline" href="{{ url_for('storefront.home', force='true') }}">Keep shopping</a>
+          </div>
+        </section>
+        {% if user %}
+        <section class="site-panel">
+          <h2>Delivery details</h2>
+          <p class="basket-address">
+            <strong>{{ user.name or 'Name needed' }}</strong><br>
+            {{ user.address or 'Address needed' }}{% if user.pincode %}, {{ user.pincode }}{% endif %}<br>
+            {{ user.phone or 'Phone number needed' }}
+          </p>
+          {% if not user.name or not user.address or not user.pincode or not user.phone %}
+            <p>Complete your delivery details before placing an order.</p>
+          {% endif %}
+          <a class="site-button site-button--outline" href="{{ url_for('accounts.profile') }}">Manage address</a>
+        </section>
+        {% endif %}
+      </aside>
+    </div>
+  </main>
+  <template id="cartLine">
+    <article class="site-panel basket-line">
+      <div class="basket-image" aria-hidden="true">✳</div>
+      <div>
+        <h2></h2>
+        <p class="site-muted"></p>
+        <div class="basket-qty">
+          <button type="button" data-delta="-1">−</button>
+          <input type="number" inputmode="numeric" min="1" step="1">
+          <button type="button" data-delta="1">+</button>
+        </div>
+      </div>
+      <div class="basket-line-end">
+        <strong></strong>
+        <button type="button" data-remove>Remove</button>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

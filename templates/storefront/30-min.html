@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>30-minute delivery | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+  <script defer src="{{ url_for('static', filename='delivery.js') }}"></script>
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=('home', 'products', 'cart')) }}
+  <main class="site-shell delivery-page">
+    <header class="site-masthead">
+      <h1 class="site-heading">30-minute delivery</h1>
+      <p>Check which produce and farm supplies match your delivery pincode.</p>
+    </header>
+    <form class="site-panel delivery-check" id="delivery-check" data-auto-check="{{ 'true' if user and user.pincode else 'false' }}">
+      <label class="site-form-field" for="delivery-pincode">Delivery pincode
+        <input id="delivery-pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6"
+          pattern="[0-9]{6}" value="{{ user.pincode if user and user.pincode else '' }}" placeholder="Enter six digits" required>
+      </label>
+      <label class="site-form-field" for="delivery-source">Catalog
+        <select id="delivery-source" name="source">
+          <option value="{{ url_for('storefront.api_home_products') }}"{% if source != 'farmers' %} selected{% endif %}>Produce</option>
+          <option value="{{ url_for('storefront.api_products') }}"{% if source == 'farmers' %} selected{% endif %}>Farm supplies</option>
+        </select>
+      </label>
+      <button class="site-button" type="submit">Check availability</button>
+    </form>
+    <noscript><p>Enable JavaScript to check delivery availability.</p></noscript>
+    <p id="delivery-status" class="site-status" role="status"></p>
+    <p class="site-status" id="delivery-cart-status" role="status"></p>
+    <section class="delivery-grid" id="delivery-products" aria-label="Products available for delivery"
+      data-product-base="{{ url_for('storefront.product_page', product_id='__id__') }}"></section>
+    <div class="site-panel site-empty" id="delivery-empty" hidden>
+      <h2>No listings for that pincode</h2>
+      <p>Try another pincode or browse the full marketplace.</p>
+      <a class="site-button" href="{{ url_for('storefront.home', force='true') }}">Shop produce</a>
+      <a class="site-button site-button--outline" href="{{ url_for('storefront.load_products') }}">Farm supplies</a>
+    </div>
+  </main>
+  <template id="delivery-product">
+    <article class="delivery-card">
+      <div class="delivery-image"></div>
+      <div class="delivery-card-body">
+        <h2><a></a></h2>
+        <p class="delivery-meta site-muted"></p>
+        <div class="site-actions delivery-card-actions">
+          <strong class="delivery-price"></strong>
+          <button class="site-button" type="button">Add to cart</button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

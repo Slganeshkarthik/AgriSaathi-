@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ heading }} | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+  <script defer src="{{ url_for('static', filename='account-form.js') }}"></script>
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=('cart',), show_account=false) }}
+  <main class="auth-layout">
+    <aside class="auth-visual">
+      <img src="{{ url_for('static', filename='produce-market.webp') }}" width="1280" height="853" alt="">
+      <strong>Shop directly from local farms.</strong>
+      <a href="{{ url_for('storefront.home', force='true') }}">Browse the market <span aria-hidden="true">→</span></a>
+    </aside>
+    <section class="auth-content" aria-labelledby="auth-heading">
+      <header class="site-intro">
+        <h1 class="site-heading" id="auth-heading">{{ heading }}</h1>
+        {% block intro %}{% endblock %}
+      </header>
+      {% if form_error %}<p class="site-status" role="alert" data-error>{{ form_error }}</p>{% endif %}
+      {% block form %}{% endblock %}
+    </section>
+  </main>
+</body>
+</html>

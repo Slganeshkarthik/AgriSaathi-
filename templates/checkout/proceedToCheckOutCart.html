@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout - AgriConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='proceedToCheckOutCart.css') }}">
+  {% include 'shared/service_sidebar_assets.html' %}
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(account='name') }}
+
+  {% from 'shared/checkout_progress.html' import checkout_progress %}
+  <main class="checkout-container">
+    {{ checkout_progress('review') }}
+    <h1>Checkout</h1>
+
+    <div class="checkout-columns">
+    <!-- Delivery Address Section -->
+    <div class="section">
+      <h2>Delivery address</h2>
+      <div class="address-card" id="addressDisplay">
+        <p><strong>Name:</strong> <span id="displayName">{{ user.name or 'Not provided' }}</span></p>
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Address:</strong> <span id="displayAddress">{{ user.address or 'Not provided' }}</span></p>
+        <p><strong>Pincode:</strong> <span id="displayPincode">{{ user.pincode or 'Not provided' }}</span></p>
+        <p><strong>Phone:</strong> <span id="displayPhone">{{ user.phone or 'Not provided' }}</span></p>
+        {% if not user.name or not user.address or not user.phone or not user.pincode %}
+          <p style="color: #d00; margin-top: 12px;" id="warningMsg">⚠ Some delivery details are missing. Please update your details.</p>
+        {% endif %}
+      </div>
+      
+      <div class="address-form" id="addressForm" style="display: none;">
+        <div class="form-group">
+          <label for="editName">Name</label>
+          <input type="text" id="editName" value="{{ user.name or '' }}" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="editAddress">Address</label>
+          <textarea id="editAddress" rows="3" autocomplete="street-address">{{ user.address or '' }}</textarea>
+        </div>
+        <div class="form-group">
+          <label for="editPincode">Pincode</label>
+          <input id="editPincode" value="{{ user.pincode or '' }}" autocomplete="postal-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" />
+        </div>
+        <div class="form-group">
+          <label for="editPhone">Phone</label>
+          <input type="tel" id="editPhone" value="{{ user.phone or '' }}" autocomplete="tel-national" pattern="[0-9]{10}" maxlength="10" />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+          <button class="btn btn-primary" onclick="saveAddress()">Save Changes</button>
+        </div>
+      </div>
+      
+      <button class="edit-btn" id="editBtn" onclick="enableEdit()">Edit Address</button>
+      <p class="site-status" id="addressStatus" role="status"></p>
+    </div>
+
+    <!-- Order Summary Section -->
+    <div class="section order-summary">
+      <h2>Order summary</h2>
+      <div id="orderItems"></div>
+      <div class="total-row">
+        <span>Total Amount:</span>
+        <span id="totalAmount">₹0</span>
+      </div>
+    </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="btn-group">
+      <button class="btn btn-secondary" onclick="window.location.href='/cart.html'">← Back to Cart</button>
+      <button class="btn btn-primary" id="confirmOrderBtn">Continue to payment</button>
+    </div>
+  </main>
+
+  <script>
+    let currentUserData = {
+      name: {{ (user.name or '')|tojson }},
+      address: {{ (user.address or '')|tojson }},
+      pincode: {{ (user.pincode or '')|tojson }},
+      phone: {{ (user.phone or '')|tojson }}
+    };
+
+    function showAddressStatus(message, isError = false) {
+      const status = document.getElementById('addressStatus');
+      status.textContent = message;
+      status.toggleAttribute('data-error', isError);
+    }
+
+    function enableEdit() {
+      document.getElementById('addressDisplay').style.display = 'none';
+      document.getElementById('editBtn').style.display = 'none';
+      document.getElementById('addressForm').style.display = 'block';
+      showAddressStatus('');
+      document.getElementById('editName').focus();
+    }
+
+    function cancelEdit() {
+      document.getElementById('addressDisplay').style.display = 'block';
+      document.getElementById('editBtn').style.display = 'inline-block';
+      document.getElementById('addressForm').style.display = 'none';
+      
+      // Reset form to current values
+      document.getElementById('editName').value = currentUserData.name;
+      document.getElementById('editAddress').value = currentUserData.address;
+      document.getElementById('editPincode').value = currentUserData.pincode;
+      document.getElementById('editPhone').value = currentUserData.phone;
+      document.getElementById('editBtn').focus();
+    }
+
+    function saveAddress() {
+      const name = document.getElementById('editName').value.trim();
+      const address = document.getElementById('editAddress').value.trim();
+      const pincode = document.getElementById('editPincode').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+
+      // Validation
+      if (!name || !address || !pincode || !phone) {
+        showAddressStatus('Complete all four address fields.', true);
+        return;
+      }
+
+      if (!/^[0-9]{6}$/.test(pincode)) {
+        showAddressStatus('Enter a six-digit pincode.', true);
+        document.getElementById('editPincode').focus();
+        return;
+      }
+
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showAddressStatus('Enter a ten-digit phone number.', true);
+        document.getElementById('editPhone').focus();
+        return;
+      }
+
+      // Send update to backend
+      fetch('/api/update-user-details', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, address, pincode, phone })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          // Update current data
+          currentUserData = { name, address, pincode, phone };
+          
+          // Update display
+          document.getElementById('displayName').textContent = name;
+          document.getElementById('displayAddress').textContent = address;
+          document.getElementById('displayPincode').textContent = pincode;
+          document.getElementById('displayPhone').textContent = phone;
+          
+          // Hide warning if present
+          const warning = document.getElementById('warningMsg');
+          if (warning) warning.style.display = 'none';
+          
+          // Switch back to display mode
+          cancelEdit();
+          
+          showAddressStatus('Delivery details updated.');
+        } else {
+          showAddressStatus(data.message || 'Could not update delivery details.', true);
+        }
+      })
+      .catch(err => {
+        showAddressStatus('Could not update delivery details. Please try again.', true);
+        console.error(err);
+      });
+    }
+
+    function formatCurrency(v){
+      const n = Number(v||0);
+      return isNaN(n) ? v : new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR'}).format(n);
+    }
+
+    function renderOrderSummary(){
+      const container = document.getElementById('orderItems');
+      const totalEl = document.getElementById('totalAmount');
+      const raw = localStorage.getItem('cart') || '[]';
+      let cart = [];
+      try{ cart = JSON.parse(raw); }catch(e){ cart = []; }
+
+      if(!cart.length){
+        container.innerHTML = '<p style="color:#999">No items in cart</p>';
+        totalEl.textContent = formatCurrency(0);
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = '';
+      
+      cart.forEach(item => {
+        const subtotal = (Number(item.price)||0) * (Number(item.qty)||1);
+        total += subtotal;
+        
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'cart-item';
+        itemDiv.innerHTML = `
+          <img src="${item.image||'https://via.placeholder.com/80'}" alt="${item.name}" />
+          <div class="cart-item-details">
+            <div style="font-weight:600">${item.name}</div>
+            <div style="color:#666;font-size:14px">${item.unit || ''}</div>
+            <div style="margin-top:4px">${formatCurrency(item.price)} × ${item.qty}</div>
+          </div>
+          <div class="cart-item-price">
+            ${formatCurrency(subtotal)}
+          </div>
+        `;
+        container.appendChild(itemDiv);
+      });
+
+      totalEl.textContent = formatCurrency(total);
+    }
+
+    // Check if address details are complete
+    function validateAddress(){
+      const name = currentUserData.name;
+      const address = currentUserData.address;
+      const phone = currentUserData.phone;
+      const pincode = currentUserData.pincode;
+      
+      if(!name || !address || !phone || !pincode){
+        enableEdit();
+        showAddressStatus('Complete your delivery details to continue to payment.', true);
+        return false;
+      }
+      return true;
+    }
+
+    document.getElementById('confirmOrderBtn').addEventListener('click', ()=>{
+      const cart = localStorage.getItem('cart') || '[]';
+      let items = [];
+      try{ items = JSON.parse(cart); }catch(e){ items = []; }
+      
+      if(!items.length){
+        alert('Your cart is empty!');
+        window.location.href = '/';
+        return;
+      }
+
+      if(!validateAddress()){
+        return;
+      }
+
+      // Calculate total
+      const total = items.reduce((sum, item) => {
+        return sum + ((Number(item.price)||0) * (Number(item.qty)||1));
+      }, 0);
+
+      // Store order total for payment page
+      localStorage.setItem('orderTotal', total.toFixed(2));
+
+      // Redirect to payment page
+      window.location.href = '/payment.html';
+    });
+
+    // Initial render
+    renderOrderSummary();
+    window.addEventListener('agri:cart-changed', renderOrderSummary);
+
+    // Redirect if cart is empty
+    const cart = localStorage.getItem('cart') || '[]';
+    let items = [];
+    try{ items = JSON.parse(cart); }catch(e){ items = []; }
+    if(!items.length){
+      alert('Your cart is empty!');
+      window.location.href = '/';
+    }
+  </script>
+</body>
+</html>

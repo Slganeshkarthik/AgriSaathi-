@@ -1,0 +1,57 @@
+{% extends 'storefront/market.html' %}
+{% set market_type = 'supplies' %}
+{% set page_title = 'Farm supplies' %}
+{% set hero_description = 'Find seeds, tools, fertilizers and crop care supplies for the work ahead.' %}
+{% set hero_image = 'farm-supplies.webp' %}
+{% set search_label = 'Search farm supplies' %}
+{% set shop_label = 'Browse supplies' %}
+{% set catalog_title = 'Shop farm supplies' %}
+
+{% block hero_title %}Ready for <br><em>the next season.</em>{% endblock %}
+
+{% block services %}
+  {% set contact = products|selectattr('phone', 'defined')|selectattr('phone')|first|default(none) %}
+  {{ service_link(('tel:' ~ contact.phone) if contact else url_for('storefront.contact'), '↗', 'Contact a supplier', 'Get help with farm supplies') }}
+  {{ service_link(url_for('portal.assistant_page'), '✳', 'Farm Assistant', 'Ask a farming question') }}
+  {% if user %}
+    <button class="market-service" id="soil-test" type="button" aria-haspopup="dialog">
+      <span class="service-symbol" aria-hidden="true">◎</span>
+      <span><strong>Book a soil test</strong><small>Choose a test and preferred date</small></span>
+      <span class="service-arrow" aria-hidden="true">↗</span>
+    </button>
+  {% else %}
+    <div id="soil-test">
+      {{ service_link(url_for('accounts.login'), '◎', 'Book a soil test', 'Sign in to book a test') }}
+    </div>
+  {% endif %}
+{% endblock %}
+
+{% block page_dialog %}
+  {% if user %}
+    <dialog class="soil-dialog" id="soil-dialog" aria-labelledby="soil-title">
+      <div class="soil-heading">
+        <h2 id="soil-title">Book a soil test</h2>
+        <button type="button" data-close-dialog aria-label="Close soil test form">×</button>
+      </div>
+      <form class="market-feedback-form" id="soilTestForm" data-endpoint="{{ url_for('soil_testing.book_soil_test') }}">
+        <label class="feedback-wide">Farm location<textarea name="farm_location" rows="2" required></textarea></label>
+        <label>Farm size (acres)<input type="number" name="farm_size" min="0.1" step="0.1" required></label>
+        <label>Contact number<input type="tel" name="contact_number" value="{{ user.phone or '' }}" pattern="[0-9]{10}" autocomplete="tel-national" required></label>
+        <label>Preferred date<input type="date" name="preferred_date" required></label>
+        <label>Test type
+          <select name="test_type" required>
+            <option value="">Choose a test</option>
+            <option value="basic">Basic Soil Test · ₹500</option>
+            <option value="comprehensive">Comprehensive Soil Test · ₹1200</option>
+            <option value="advanced">Advanced Soil &amp; Water Test · ₹2000</option>
+          </select>
+        </label>
+        <div class="feedback-actions feedback-wide">
+          <button class="market-button" type="submit">Book test</button>
+          <button class="market-button market-button--outline" type="button" data-close-dialog>Cancel</button>
+        </div>
+        <p class="market-form-status feedback-wide" role="status"></p>
+      </form>
+    </dialog>
+  {% endif %}
+{% endblock %}

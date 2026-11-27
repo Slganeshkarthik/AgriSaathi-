@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Invoice {{ order_number }} | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+</head>
+<body class="agri-with-sidebar agri-site agri-invoice">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=(), show_account=false) }}
+  <main class="invoice-sheet">
+    <div class="invoice-toolbar no-print">
+      <a class="site-button site-button--outline" href="{{ url_for('admin.admin_panel') if session.get('is_admin') else url_for('accounts.profile') }}">Back to orders</a>
+      <button class="site-button" type="button" onclick="window.print()">Print or save as PDF</button>
+    </div>
+    <article class="site-panel" aria-labelledby="invoice-title">
+      <header class="invoice-header">
+        <div>
+          <h1 class="site-heading" id="invoice-title">Invoice</h1>
+          <span class="site-muted">Order {{ order_number }}</span>
+        </div>
+        <span class="site-chip">{{ status|capitalize }}</span>
+      </header>
+      <div class="invoice-info">
+        <section class="invoice-box">
+          <h2>Order details</h2>
+          <p><strong>Invoice</strong> {{ order_number }}</p>
+          <p><strong>Date</strong> {{ created_at }}</p>
+        </section>
+        <section class="invoice-box">
+          <h2>Customer</h2>
+          <p>{{ name or 'Name unavailable' }}</p>
+          <p>{{ username }}</p>
+          {% if phone %}<p>{{ phone }}</p>{% endif %}
+        </section>
+        <section class="invoice-box">
+          <h2>Delivery address</h2>
+          <p>{{ address or 'Address unavailable' }}</p>
+          {% if pincode %}<p>{{ pincode }}</p>{% endif %}
+        </section>
+      </div>
+      <table class="invoice-table">
+        <thead>
+          <tr><th scope="col">Product</th><th scope="col">Qty</th><th scope="col">Price</th><th scope="col">Total</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+            <tr>
+              <td>{{ item.product_name }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ "%.2f"|format(item.price) }}</td>
+              <td>₹{{ "%.2f"|format(item.quantity * item.price) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr><th scope="row" colspan="3">Total amount</th><td>₹{{ "%.2f"|format(total_amount) }}</td></tr>
+        </tfoot>
+      </table>
+      <p class="invoice-footer">For support, contact <a href="mailto:support@agriconnect.com">support@agriconnect.com</a>.</p>
+    </article>
+  </main>
+</body>
+</html>

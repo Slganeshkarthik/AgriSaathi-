@@ -1,0 +1,37 @@
+.farm-ai-page { min-height: calc(100vh - 64px); background: #f3f7f2; color: #16352a; padding: clamp(1rem, 4vw, 3rem); }
+.farm-ai-shell { max-width: 1040px; margin: 0 auto; }
+.farm-ai-heading { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 1.35rem; }
+.farm-ai-heading h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3rem); letter-spacing: -.045em; }
+.farm-ai-heading p { color: #486157; margin: .4rem 0 0; }
+.farm-ai-page a { color: #185747; font-weight: 650; text-underline-offset: .18em; }
+.farm-ai-panel { overflow: hidden; background: #fff; border: 1px solid #d6e3db; border-radius: 1rem; box-shadow: 0 6px 26px #1236250b; }
+.farm-ai-thread { min-height: 250px; max-height: 55vh; padding: clamp(.8rem, 3vw, 1.7rem); overflow: auto; display: flex; gap: .9rem; flex-direction: column; }
+.farm-ai-welcome { margin: auto 0; }
+.farm-ai-welcome h2 { margin: 0 0 .8rem; font-size: 1.3rem; }
+.farm-ai-examples, .farm-ai-voice { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.farm-ai-page button { border: 1px solid #b8cdc1; border-radius: .55rem; padding: .48rem .68rem; color: #164235; background: #f5faf6; font: inherit; font-size: .88rem; font-weight: 650; cursor: pointer; }
+.farm-ai-page button:hover { background: #e2f1e8; }
+.farm-ai-page button:disabled { opacity: .55; cursor: default; }
+.farm-ai-message { align-self: flex-start; max-width: 100%; min-width: 0; border: 1px solid #e0e9e2; border-radius: .75rem; background: #f6faf6; padding: .7rem .9rem; overflow-wrap: anywhere; }
+.farm-ai-message.user { align-self: flex-end; color: #fff; background: #1d5948; border-color: #1d5948; }
+.farm-ai-message p, .farm-ai-data p { margin: .35rem 0; white-space: pre-wrap; }
+.farm-ai-page small { display: block; font-size: .78rem; }
+.farm-ai-data { display: grid; gap: .5rem; margin-top: .55rem; }
+.farm-ai-data h3 { font-size: 1rem; margin: .4rem 0; }
+.farm-ai-product { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; align-items: center; margin-top: .25rem; padding: .45rem; border-bottom: 1px solid #dce8df; }
+.farm-ai-table { overflow: auto; }
+.farm-ai-table table { border-collapse: collapse; width: 100%; font-size: .83rem; }
+.farm-ai-table td, .farm-ai-table th { border-bottom: 1px solid #dce8df; padding: .45rem .65rem; text-align: left; }
+.farm-ai-table td { white-space: nowrap; }
+.farm-ai-page button.farm-ai-read { background: transparent; margin-top: .45rem; }
+.farm-ai-composer { padding: clamp(.8rem, 3vw, 1.4rem); border-top: 1px solid #d6e3db; display: grid; gap: .55rem; }
+.farm-ai-composer label { font-size: .86rem; font-weight: 600; }
+.farm-ai-voice select { font: inherit; margin-left: .35rem; border: 1px solid #b8cdc1; border-radius: .4rem; padding: .35rem; background: #fff; }
+.farm-ai-online { display: flex; align-items: center; gap: .35rem; }
+.farm-ai-input { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+.farm-ai-input textarea { flex: 1 1 14rem; min-width: 0; resize: vertical; padding: .55rem .65rem; border: 1px solid #b8cdc1; border-radius: .55rem; color: #16352a; font: inherit; }
+.farm-ai-page button.farm-ai-send { background: #1d5948; color: white; border-color: #1d5948; padding-inline: 1.15rem; }
+.farm-ai-page :focus-visible { outline: 2px solid #34826a; outline-offset: 3px; }
+.farm-ai-notice, .farm-ai-error { margin: 0; font-size: .85rem; }
+.farm-ai-error { color: #982a26; }
+.farm-ai-error button { margin-left: .5rem; }

@@ -1,0 +1,41 @@
+{% extends 'accounts/auth_layout.html' %}
+{% set heading = 'Create an account' %}
+{% block intro %}<p>Set up your account and delivery details.</p>{% endblock %}
+{% block form %}
+  <form class="auth-form" method="post" action="{{ url_for('accounts.signup_post') }}">
+    {% set values = entered_values|default({}) %}
+    <div class="auth-fields">
+      <label class="site-form-field" for="name">Full name
+        <input id="name" name="name" autocomplete="name" value="{{ values.get('name', '') }}" required>
+      </label>
+      <label class="site-form-field" for="username">Username
+        <input id="username" name="username" autocomplete="username" value="{{ values.get('username', '') }}" required>
+      </label>
+      <div class="site-form-field auth-full">
+        <label for="password">Password</label>
+        <div class="auth-password">
+          <input id="password" name="password" type="password" autocomplete="new-password" required>
+          <button class="site-button site-button--outline" type="button" aria-controls="password" data-password-toggle hidden>Show</button>
+        </div>
+      </div>
+      <label class="site-form-field auth-full" for="address">Delivery address
+        <input id="address" name="address" autocomplete="street-address" value="{{ values.get('address', '') }}" required>
+      </label>
+      <label class="site-form-field" for="pincode">Pincode
+        <input id="pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" maxlength="6" value="{{ values.get('pincode', '') }}" required>
+      </label>
+      <label class="site-form-field" for="phone">Phone number
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" pattern="[0-9]{10}" maxlength="10" value="{{ values.get('phone', '') }}" required>
+      </label>
+      <label class="site-form-field auth-full" for="login_type">Account type
+        <select id="login_type" name="login_type" required>
+          {% for value, label in [('Farmer', 'Farmer'), ('customer', 'Customer'), ('dealer', 'Dealer'), ('agriPrSeller', 'Agricultural products seller')] %}
+            <option value="{{ value }}"{% if values.get('login_type') == value %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+    </div>
+    <button class="site-button" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{{ url_for('accounts.login') }}">Sign in</a></p>
+{% endblock %}

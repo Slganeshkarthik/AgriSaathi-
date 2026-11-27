@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Community — AgriConnect</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='home2.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='community.css') }}">
+  {% include 'shared/service_sidebar_assets.html' %}
+  <script defer src="{{ url_for('static', filename='community.js') }}"></script>
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(search_label='Search community posts') }}
+
+  {% macro options(choices) %}
+    {% for value, label in choices.items() %}
+      <option value="{{ value }}">{{ label }}</option>
+    {% endfor %}
+  {% endmacro %}
+
+  {% macro discussion_fields() %}
+    <div class="community-fields">
+      <label>Crop
+        <select name="crop" required>
+          <option value="" disabled selected>Choose a crop</option>
+          {{ options(crops) }}
+        </select>
+      </label>
+      <label>Topic
+        <select name="topic">{{ options(topics) }}</select>
+      </label>
+    </div>
+    <label>Title
+      <input name="title" maxlength="{{ title_limit }}" placeholder="Yellowing leaves on my tomato plants" required>
+    </label>
+    <label>Details
+      <textarea name="content" rows="5" maxlength="{{ content_limit }}" placeholder="Describe what you noticed and what you’ve tried." required></textarea>
+    </label>
+  {% endmacro %}
+
+  <main class="community" id="community" data-username="{{ user.username if user else '' }}"
+        data-posts-url="{{ url_for('community.get_community_posts') }}" data-login-url="{{ url_for('accounts.login', next='community') }}"
+        data-search-limit="{{ search_limit }}">
+    <section class="community-masthead" aria-labelledby="community-title">
+      <div>
+        <h1 id="community-title">Farmer Community</h1>
+        <p>Ask about your crops and share what’s worked on your farm.</p>
+      </div>
+      {% if user %}
+        <button id="community-compose-toggle" class="community-primary" type="button"
+                aria-expanded="false" aria-controls="community-compose">Start a discussion</button>
+      {% else %}
+        <a id="community-sign-in" class="community-primary" href="{{ url_for('accounts.login', next='community') }}">Sign in to post</a>
+      {% endif %}
+    </section>
+
+    {% if user %}
+      <section id="community-compose" class="community-panel community-compose" aria-labelledby="community-compose-title" hidden>
+        <header class="community-section-head">
+          <h2 id="community-compose-title">New discussion</h2>
+          <button id="community-compose-close" class="community-text-button" type="button">Close</button>
+        </header>
+        <form id="community-create" class="community-editor" enctype="multipart/form-data">
+          {{ discussion_fields() }}
+          <label>Photo <span class="community-muted">(optional)</span>
+            <input name="image" type="file" accept=".jpg,.jpeg,.png,.gif,.webp">
+          </label>
+          <img id="community-photo-preview" class="community-preview" alt="Photo preview" hidden>
+          <div class="community-editor-actions">
+            <button type="submit" class="community-primary">Post discussion</button>
+            <p class="community-form-status" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <dialog id="community-edit" class="community-edit" aria-labelledby="community-edit-title">
+        <header class="community-section-head">
+          <h2 id="community-edit-title">Edit discussion</h2>
+          <button id="community-edit-close" class="community-text-button" type="button">Cancel</button>
+        </header>
+        <form id="community-edit-form" class="community-editor">
+          {{ discussion_fields() }}
+          <div class="community-editor-actions">
+            <button type="submit" class="community-primary">Save changes</button>
+            <p class="community-form-status" role="status"></p>
+          </div>
+        </form>
+      </dialog>
+    {% endif %}
+
+    <section class="community-discussions" aria-labelledby="community-discussions-title">
+      <header class="community-section-head">
+        <h2 id="community-discussions-title">Discussions</h2>
+        <button id="community-back" class="community-text-button" type="button" hidden>All discussions</button>
+      </header>
+      <form id="community-filters" class="community-panel community-filters" aria-label="Filter discussions">
+        <label>Crop
+          <select name="crop">
+            <option value="">All crops</option>
+            {{ options(crops) }}
+          </select>
+        </label>
+        <label>Topic
+          <select name="topic">
+            <option value="">All topics</option>
+            {{ options(topics) }}
+          </select>
+        </label>
+        <label>Replies
+          <select name="replies">
+            <option value="">All discussions</option>
+            <option value="unanswered">Unanswered</option>
+            <option value="answered">With replies</option>
+          </select>
+        </label>
+        <label>Sort by
+          <select name="sort">
+            <option value="">Newest</option>
+            <option value="newest" hidden disabled>Newest</option>
+            <option value="discussed">Most discussed</option>
+          </select>
+        </label>
+        <button id="community-clear" class="community-text-button" type="button">Clear filters</button>
+      </form>
+      <p id="community-notice" class="community-notice" role="status"></p>
+      <p id="community-feed-status" class="community-feed-status" role="status">Loading discussions…</p>
+      <div id="community-feed" class="community-feed" aria-busy="true"></div>
+      <button id="community-retry" class="community-secondary" type="button" hidden>Try again</button>
+      <button id="community-more" class="community-secondary" type="button" hidden>Load more discussions</button>
+    </section>
+  </main>
+
+  <template id="community-post-template">
+    <article class="community-panel discussion">
+      <header class="discussion-header">
+        <span class="discussion-avatar" data-avatar aria-hidden="true"></span>
+        <div class="discussion-author">
+          <span data-author></span>
+          <span data-username></span>
+        </div>
+        <time data-date></time>
+      </header>
+      <div class="discussion-body">
+        <ul class="discussion-tags" aria-label="Discussion tags">
+          <li><button class="discussion-crop" data-crop type="button"></button></li>
+          <li><button class="discussion-topic" data-topic type="button"></button></li>
+        </ul>
+        <h3><a data-title></a></h3>
+        <p class="discussion-content" data-content></p>
+        <img class="discussion-photo" data-photo loading="lazy" alt="Photo attached to this discussion" hidden>
+      </div>
+      <footer class="discussion-footer">
+        <div class="discussion-actions">
+          <button class="community-text-button" type="button" data-copy>Copy link</button>
+          {% if user %}
+            <button class="community-text-button" type="button" data-edit hidden>Edit</button>
+            <button class="community-text-button community-danger" type="button" data-delete hidden>Delete</button>
+          {% endif %}
+          <p class="discussion-action-status" role="status"></p>
+        </div>
+        <details class="discussion-replies">
+          <summary data-reply-count></summary>
+          <ul class="discussion-reply-list" data-replies></ul>
+          {% if user %}
+            <form class="community-editor discussion-reply-form">
+              <label>Your reply
+                <textarea name="content" rows="2" maxlength="{{ reply_limit }}" placeholder="Share what has worked for you." required></textarea>
+              </label>
+              <div class="community-editor-actions">
+                <button class="community-secondary" type="submit">Post reply</button>
+                <p class="community-form-status" role="status"></p>
+              </div>
+            </form>
+          {% else %}
+            <a class="community-text-button" data-sign-in>Sign in to reply</a>
+          {% endif %}
+        </details>
+      </footer>
+    </article>
+  </template>
+
+  <template id="community-reply-template">
+    <li class="discussion-reply">
+      <span class="discussion-avatar" data-avatar aria-hidden="true"></span>
+      <div>
+        <div class="discussion-reply-byline">
+          <strong data-author></strong>
+          <time data-date></time>
+        </div>
+        <p data-content></p>
+      </div>
+    </li>
+  </template>
+</body>
+</html>

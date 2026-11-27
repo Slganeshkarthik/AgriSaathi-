@@ -1,0 +1,40 @@
+{% extends 'accounts/auth_layout.html' %}
+{% set heading = 'Sign in' %}
+{% block intro %}
+  {% if return_to %}
+    <p>Sign in to open {{ {'assistant': 'Farm Assistant', 'iot': 'IoT Monitoring', 'farmer-dashboard': 'Farmer Dashboard', 'community': 'Farmer Community'}[return_to] }}.</p>
+  {% else %}
+    <p>Manage your orders, shop the market, and access farm services.</p>
+  {% endif %}
+{% endblock %}
+{% block form %}
+  <form class="auth-form" method="post" action="{{ url_for('accounts.login_post') }}">
+    {% if return_to %}
+      <input type="hidden" name="next" value="{{ return_to }}">
+      {% for parameter, value in return_view.items() %}
+        <input type="hidden" name="{{ parameter }}" value="{{ value }}">
+      {% endfor %}
+    {% endif %}
+    <label class="site-form-field" for="username">Username
+      <input id="username" name="username" autocomplete="username" value="{{ entered_username|default('') }}" required>
+    </label>
+    <div class="site-form-field">
+      <label for="password">Password</label>
+      <div class="auth-password">
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="site-button site-button--outline" type="button" aria-controls="password" data-password-toggle hidden>Show</button>
+      </div>
+    </div>
+    <label class="site-form-field" for="login_type">Account type
+      <select id="login_type" name="login_type" required>
+        <option value="Farmer">Farmer</option>
+        <option value="customer">Customer</option>
+        <option value="dealer">Dealer</option>
+        <option value="agriPrSeller">Agricultural products seller</option>
+        <option value="admin">Admin</option>
+      </select>
+    </label>
+    <button class="site-button" type="submit">Sign in</button>
+  </form>
+  <p class="auth-switch">New to AgriConnect? <a href="{{ url_for('accounts.signup') }}">Create an account</a></p>
+{% endblock %}

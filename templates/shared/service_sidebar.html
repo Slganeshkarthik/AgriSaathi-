@@ -1,0 +1,4 @@
+{% set account_type = (user.login_type if user else session.get('login_type'))|default('', true)|lower %}
+{% set sidebar_role = 'admin' if session.get('is_admin') else 'farmer' if account_type == 'farmer' else 'customer' %}
+<agri-service-sidebar data-role="{{ sidebar_role if session.get('username') else 'guest' }}"></agri-service-sidebar>
+<noscript><a href="{{ url_for('storefront.home') }}">AgriConnect home</a> · <a href="{{ url_for('portal.iot_dashboard') }}">IoT Monitoring</a> · <a href="{{ url_for('checkout.cart') }}">Cart</a></noscript>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="agriconnect-entry" content="flask">
+  <title>{{ title }} | AgriConnect</title>
+  {% include 'shared/service_sidebar_assets.html' %}
+  {% for asset in entrypoints %}
+    {% if asset.endswith('.css') %}
+      <link rel="stylesheet" href="{{ url_for('static', filename=asset.removeprefix('static/')) }}">
+    {% elif asset.endswith('.js') %}
+      <script defer src="{{ url_for('static', filename=asset.removeprefix('static/')) }}"></script>
+    {% endif %}
+  {% endfor %}
+</head>
+<body class="agri-with-sidebar">
+  {% if entrypoints %}
+    <noscript>Enable JavaScript to use {{ title }}.</noscript>
+    <div id="root"></div>
+  {% else %}
+    {% from 'shared/site_topbar.html' import site_topbar with context %}
+    {{ site_topbar(actions=('home',)) }}
+    <main class="site-shell site-panel">
+      <h1 class="site-heading">{{ title }}</h1>
+      <p>Build the dashboard with <code>npm run build</code> from the <code>frontend</code> folder, then reload this page.</p>
+      <a class="site-button" href="{{ url_for('storefront.home') }}">Return to AgriConnect</a>
+    </main>
+  {% endif %}
+</body>
+</html>

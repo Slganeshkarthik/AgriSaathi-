@@ -1,0 +1,16 @@
+{% extends 'storefront/market.html' %}
+{% set market_type = 'produce' %}
+{% set page_title = 'Produce marketplace' %}
+{% set hero_description = 'Shop fruits, vegetables, dairy and pantry staples from local farmers.' %}
+{% set hero_image = 'produce-market.webp' %}
+{% set search_label = 'Search produce' %}
+{% set shop_label = 'Shop produce' %}
+{% set catalog_title = 'Shop the market' %}
+
+{% block hero_title %}Fresh from <br><em>the farm.</em>{% endblock %}
+
+{% block services %}
+  {{ service_link(url_for('storefront.fast_delivery', source='home'), '↯', '30-minute delivery', 'Check availability by pincode') }}
+  {{ service_link(supplies_url, '✳', 'Farm supplies', 'Shop tools, seeds and inputs') }}
+  {{ service_link(community_url, '◎', 'Farmer community', 'Ask questions and share advice') }}
+{% endblock %}

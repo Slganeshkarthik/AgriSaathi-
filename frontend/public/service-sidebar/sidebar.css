@@ -1,0 +1,141 @@
+.agri-with-sidebar {
+  --agri-header-green: #1b7a3a;
+  box-sizing: border-box;
+  padding-block-start: 64px;
+}
+
+.agri-with-sidebar:has(.agri-header-start) {
+  padding-block-start: 0;
+}
+
+.agri-menu-anchor, .agri-menu {
+  --agri-ink: #193329;
+  --agri-muted: #496258;
+  --agri-paper: #f5f7f0;
+  --agri-line: #d9e3da;
+  --agri-active: #e0efe3;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--agri-ink);
+  text-align: start;
+}
+
+.agri-menu-anchor {
+  position: fixed;
+  inset-block-start: 10px;
+  inset-inline-start: 12px;
+  z-index: 60;
+}
+
+.agri-menu-toggle, .agri-menu-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--agri-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--agri-ink);
+  cursor: pointer;
+  transition: background .16s ease;
+}
+
+.agri-menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: auto;
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0 10px;
+  font: inherit;
+}
+
+.agri-menu-label { font-size: .78rem; font-weight: 700; }
+.agri-menu-icon { width: 19px; height: 13px; border-block: 2px solid currentColor; position: relative; }
+.agri-menu-icon::after { content: ''; position: absolute; inset: calc(50% - 1px) 0; border-top: 2px solid currentColor; }
+.agri-menu-close { width: 42px; height: 42px; font: 26px/1 system-ui, sans-serif; }
+.agri-menu-toggle:hover, .agri-menu-close:hover { background: var(--agri-active); transform: none; }
+.agri-menu a:focus-visible, .agri-menu button:focus-visible, .agri-menu-toggle:focus-visible { outline: 2px solid #176248; outline-offset: 2px; }
+
+.agri-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 20px));
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-inline-end: 1px solid var(--agri-line);
+  background: var(--agri-paper);
+  box-shadow: 8px 0 38px #122b2924;
+}
+
+.agri-menu[open] { animation: agri-open-menu .18s ease-out; }
+@keyframes agri-open-menu { from { transform: translateX(-100%); } }
+.agri-menu::backdrop { background: #14292170; }
+html:has(.agri-menu[open]) { overflow: hidden; }
+.agri-menu-frame { display: flex; flex-direction: column; height: 100%; }
+
+.agri-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 19px;
+  background: var(--agri-header-green, #1b7a3a);
+  color: #fff;
+}
+
+.agri-menu-brand { display: flex; align-items: center; gap: 11px; color: inherit; text-decoration: none; }
+.agri-menu-brand strong { display: block; font-size: 17px; line-height: 1.3; }
+.agri-menu-brand #agri-services-title { display: block; color: #e8f7ec; font-size: 12px; }
+.agri-menu-mark { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 10px; background: #ffffff25; color: #fff; font: 700 21px/1 system-ui, sans-serif; }
+.agri-menu-groups { padding: 16px 17px 26px; overflow: auto; overscroll-behavior: contain; }
+.agri-menu-groups section + section { margin-top: 20px; }
+.agri-menu-groups h2 { margin: 0 0 5px; padding: 0 10px; color: var(--agri-muted); font: 650 11px/1.45 system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; }
+.agri-menu-groups a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 43px; padding: 7px 10px 7px 14px; border: 1px solid transparent; border-radius: 8px; color: var(--agri-ink); font-size: 14px; line-height: 1.35; text-decoration: none; }
+.agri-menu-groups a:hover { background: #edf2e9; }
+.agri-menu-groups a[aria-current='page'] { border-color: #cbe0d0; box-shadow: inset 3px 0 #267456; background: var(--agri-active); font-weight: 650; }
+.agri-menu-count { min-width: 21px; border-radius: 999px; padding: 3px 5px; background: #255843; color: white; text-align: center; font-size: 11px; }
+
+.agri-header-start { display: flex; align-items: center; flex: 0 1 auto; gap: 12px; min-width: 0; }
+.agri-header-start > agri-service-sidebar { display: block; flex: none; }
+.agri-header-start .agri-menu-anchor { position: static; }
+.agri-header-start .agri-menu-toggle, .agri-menu-header .agri-menu-close { background: #ffffff16; color: #fff; border-color: #ffffff55; }
+.agri-header-start .agri-menu-toggle:hover, .agri-menu-header .agri-menu-close:hover { background: #ffffff30; }
+.agri-header-start .agri-menu-toggle:focus-visible, .agri-menu-header :focus-visible { outline-color: #fff; }
+
+.agri-with-sidebar .topbar { gap: clamp(10px, 2vw, 26px); flex-wrap: nowrap; min-height: 64px; padding: 9px 18px; background: var(--agri-header-green); }
+.agri-with-sidebar .topbar .brand { flex: 0 1 auto; min-width: 0; }
+.agri-with-sidebar .topbar .brand img { flex: none; }
+.agri-with-sidebar .topbar > .search { inset-inline-start: auto; flex: 1 1 18rem; min-width: 0; max-width: 760px; margin: 0 auto; }
+.agri-with-sidebar .topbar > .search input { min-width: 0; }
+.agri-with-sidebar .topbar > .actions { flex: 0 0 auto; flex-wrap: nowrap; justify-content: flex-end; margin-inline-start: auto; }
+.agri-with-sidebar .topbar .iconbtn { text-decoration: none; white-space: nowrap; }
+.agri-with-sidebar .topbar .username-text { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+.agri-view-picker { display: inline-grid; gap: 5px; color: #395349; font-size: .85rem; font-weight: 650; }
+.agri-view-picker select { width: min(100%, 250px); min-height: 42px; padding: 8px 11px; border: 1px solid #c9dbce; border-radius: 8px; color: #193329; background: #fff; font: inherit; }
+
+@media (max-width: 880px) {
+  .agri-with-sidebar .topbar { flex-wrap: wrap; padding-inline: 12px; gap: 8px 12px; }
+  .agri-with-sidebar .topbar > .search { flex: 1 1 100%; order: 3; }
+  .agri-with-sidebar .topbar > .actions { flex: 0 1 auto; flex-wrap: wrap; max-width: 100%; gap: 6px; }
+}
+
+@media (max-width: 480px) {
+  .agri-header-start { gap: 8px; }
+  .agri-header-start .agri-menu-label { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .agri-menu[open] { animation: none; } }
+@media print {
+  agri-service-sidebar { display: none !important; }
+  .agri-with-sidebar { padding-block-start: 0; }
+  .agri-with-sidebar.agri-invoice { padding: 2.5%; }
+}

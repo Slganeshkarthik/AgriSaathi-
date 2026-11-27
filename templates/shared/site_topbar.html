@@ -1,0 +1,44 @@
+{% macro site_topbar(title='AgriConnect', search_label='', search_handler='', actions=('cart',), account='profile', show_account=true) %}
+  {% set shortcuts = {
+    'home': (url_for('storefront.home'), 'Home'),
+    'products': (url_for('storefront.load_products'), 'Farm supplies'),
+    'marketplace': (url_for('storefront.load_products'), 'Marketplace'),
+    'iot': (url_for('portal.iot_dashboard'), 'IoT Monitoring'),
+    'cart': (url_for('checkout.cart'), 'Cart')
+  } %}
+  <header class="topbar">
+    <div class="agri-header-start">
+      {% include 'shared/service_sidebar.html' %}
+      <a class="brand site-brand" href="{{ url_for('storefront.home', force='true') }}">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="" width="38" height="38">
+        <span>Agri<span>Connect</span></span>
+      </a>
+      {% if title != 'AgriConnect' %}<span class="site-topbar-context">{{ title|replace('AgriConnect - ', '') }}</span>{% endif %}
+    </div>
+
+    {% if search_label %}
+    <form class="search" id="searchForm" role="search" onsubmit="event.preventDefault(); {{ search_handler }}">
+      <input id="searchInput" type="search" aria-label="{{ search_label }}" placeholder="{{ search_label }}">
+      <button type="submit">Search</button>
+    </form>
+    {% endif %}
+
+    <div class="actions">
+      {% for shortcut in actions %}
+        {% set href, label = shortcuts[shortcut] %}
+        <a class="iconbtn" href="{{ href }}">{{ label }}</a>
+      {% endfor %}
+      {% if show_account and (user or session.get('username')) %}
+        {% set name = (user.name or user.username) if user else session.get('username') %}
+        {% if account in ('profile', 'initial') %}
+          <a class="iconbtn" href="{{ url_for('accounts.profile') }}" aria-label="Profile"><span class="username-text">{{ name[:1] if account == 'initial' else name }}</span></a>
+        {% else %}
+          <span class="iconbtn" title="Logged in"><span class="username-text">{{ session.get('username') if account == 'username' else name }}</span></span>
+        {% endif %}
+        <a class="iconbtn" href="{{ url_for('accounts.logout') }}">Sign out</a>
+      {% elif show_account %}
+        <a class="iconbtn" href="{{ url_for('accounts.login') }}">Sign in</a>
+      {% endif %}
+    </div>
+  </header>
+{% endmacro %}

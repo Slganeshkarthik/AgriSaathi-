@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }} | AgriConnect</title>
+  <meta name="description" content="{{ hero_description }}">
+  {% include 'shared/service_sidebar_assets.html' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='market.css') }}">
+  <script defer src="{{ url_for('static', filename='product-search.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='market.js') }}"></script>
+</head>
+<body class="agri-with-sidebar market market--{{ market_type }}">
+  <a class="skip-link" href="#market-main">Skip to content</a>
+  {% set produce_url = url_for('storefront.home', force='true') %}
+  {% set supplies_url = url_for('storefront.load_products') %}
+  {% set community_url = url_for('community.community') %}
+  {% set cart_url = url_for('checkout.cart') %}
+  <header class="topbar">
+    <div class="market-shell market-header-inner">
+      <a class="market-brand" href="{{ produce_url }}">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="" width="38" height="38">
+        <span>Agri<span>Connect</span></span>
+      </a>
+      <nav class="market-nav" aria-label="Main navigation">
+        <a href="{{ produce_url }}"{% if market_type == 'produce' %} aria-current="page"{% endif %}>Produce</a>
+        <a href="{{ supplies_url }}"{% if market_type == 'supplies' %} aria-current="page"{% endif %}>Farm supplies</a>
+        <a href="{{ community_url }}">Community</a>
+      </nav>
+      <form class="market-search" id="searchForm" role="search">
+        <input id="searchInput" type="search" aria-label="{{ search_label }}" placeholder="{{ search_label }}">
+        <button type="submit" aria-label="Search"><span class="search-icon" aria-hidden="true"></span></button>
+      </form>
+      <div class="market-header-actions">
+        {% if session.get('is_admin') %}
+          <a class="market-account" href="{{ url_for('admin.admin_panel') }}">Admin</a>
+        {% elif user or session.get('username') %}
+          <a class="market-account" href="{{ url_for('accounts.profile') }}">Profile</a>
+        {% else %}
+          <a class="market-account" href="{{ url_for('accounts.login') }}">Sign in</a>
+        {% endif %}
+        <a class="market-cart" href="{{ cart_url }}">
+          <span>Cart</span><span class="market-cart-count" data-cart-count aria-label="0 items">0</span>
+        </a>
+        <div class="agri-header-start market-menu">
+          {% include 'shared/service_sidebar.html' %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% macro service_link(href, symbol, title, description) %}
+    <a class="market-service" href="{{ href }}">
+      <span class="service-symbol" aria-hidden="true">{{ symbol }}</span>
+      <span><strong>{{ title }}</strong><small>{{ description }}</small></span>
+      <span class="service-arrow" aria-hidden="true">↗</span>
+    </a>
+  {% endmacro %}
+
+  <main class="market-shell market-main" id="market-main">
+    <section class="market-hero" aria-labelledby="market-title">
+      <div class="hero-copy">
+        <p class="market-eyebrow">{{ page_title }}</p>
+        <h1 id="market-title">{% block hero_title %}{% endblock %}</h1>
+        <p class="hero-description">{{ hero_description }}</p>
+        <a class="market-button market-button--hero" href="#products">{{ shop_label }} <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-image">
+        <img src="{{ url_for('static', filename=hero_image) }}" alt="" width="1280" height="853" fetchpriority="high">
+      </div>
+    </section>
+
+    <nav class="market-services" aria-label="Market services">
+      {% block services %}{% endblock %}
+    </nav>
+
+    <section class="market-catalog" id="products" aria-labelledby="catalog-title"
+      data-product-base="{{ url_for('storefront.product_page', product_id='__id__') }}"
+      data-pincode="{{ user.pincode if user and user.pincode else '' }}">
+      <div class="catalog-heading">
+        <h2 id="catalog-title" tabindex="-1">{{ catalog_title }}</h2>
+        <p class="catalog-count" id="count" role="status"></p>
+      </div>
+      <div class="market-categories" id="categoryBar" role="group" aria-label="Product categories" hidden></div>
+      <div class="market-grid" id="grid"></div>
+      <div class="market-empty" id="market-empty" hidden>
+        <h3 id="empty-title">No products found</h3>
+        <p id="empty-description">Try a different search or clear your filters.</p>
+        <button class="market-button market-button--outline" id="clear-filters" type="button">Clear filters</button>
+      </div>
+      <noscript><p>Enable JavaScript to browse and add products to your cart.</p></noscript>
+    </section>
+
+    <section class="market-feedback" aria-labelledby="feedback-title">
+      <div class="feedback-copy">
+        <h2 id="feedback-title">How was your visit?</h2>
+        <p>Tell us what worked and what we could improve.</p>
+      </div>
+      <form class="market-feedback-form" id="feedbackForm" data-endpoint="{{ url_for('feedback.submit_feedback') }}">
+        <fieldset class="market-rating">
+          <legend>Rate your experience</legend>
+          {% for rating in range(1, 6) %}
+            <label class="rating-choice">
+              <input type="radio" name="rating" value="{{ rating }}" required aria-label="{{ rating }} {{ 'star' if rating == 1 else 'stars' }}">
+              <span aria-hidden="true">★</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+        <label>Name<input name="name" autocomplete="name" required></label>
+        <label>Email<input type="email" name="email" autocomplete="email" required></label>
+        {% if market_type == 'supplies' %}
+          <label class="feedback-wide">Phone number
+            <input type="tel" name="phone" autocomplete="tel-national" pattern="[6-9][0-9]{9}" maxlength="10"
+              title="Enter a 10-digit Indian mobile number" required>
+          </label>
+        {% endif %}
+        <label class="feedback-wide">Feedback<textarea name="message" rows="3" required></textarea></label>
+        <div class="feedback-actions feedback-wide">
+          <button class="market-button" type="submit">Send feedback</button>
+          <button class="market-button market-button--outline" type="reset">Clear form</button>
+        </div>
+        <p class="market-form-status feedback-wide" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="market-footer">
+    <div class="market-shell market-footer-inner">
+      <a class="market-brand" href="{{ produce_url }}">Agri<span>Connect</span></a>
+      <nav aria-label="Footer navigation">
+        <a href="{{ produce_url }}">Produce</a>
+        <a href="{{ supplies_url }}">Farm supplies</a>
+        <a href="{{ community_url }}">Community</a>
+      </nav>
+    </div>
+  </footer>
+
+  <aside class="market-toast" id="cart-notice" aria-label="Cart update">
+    <span id="cart-message" role="status"></span>
+    <a href="{{ cart_url }}" id="cart-notice-link" hidden>View cart</a>
+    <button type="button" aria-label="Dismiss cart update">×</button>
+  </aside>
+
+  {% block page_dialog %}{% endblock %}
+  <script type="application/json" id="__products-data">{{ products|tojson }}</script>
+</body>
+</html>

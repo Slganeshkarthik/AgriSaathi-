@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{{ product.name if product else 'Product' }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='home2.css') }}">
+  <style>
+    body { overflow-x: hidden; }
+    .product-page { max-width:900px;margin:28px auto;padding:18px }
+    .product-top { display:flex;gap:18px;align-items:flex-start }
+    .product-top img{ width:360px; height:auto; object-fit:cover; border-radius:6px }
+    .product-meta { flex:1; min-width:0 }
+    .price { font-size:22px;font-weight:700;color:#0b6 }
+    .meta { color:#666;margin-top:6px }
+    .actions .btn{ margin-right:8px }
+    
+    .rating-display { display:flex; align-items:center; gap:10px; margin:10px 0 }
+    .stars { color:#f4b400; font-size:20px; letter-spacing:2px }
+    .rating-info { color:#666; font-size:14px }
+    
+    .rating-section { margin-top:30px; padding-top:20px; border-top:1px solid #e5e7eb }
+    .rating-form { background:#f9fafb; padding:16px; border-radius:8px; margin:16px 0 }
+    .star-rating { display:flex; gap:8px; font-size:32px; cursor:pointer }
+    .star-rating span { color:#d1d5db; transition:color 0.2s }
+    .star-rating span:hover,
+    .star-rating span.active { color:#f4b400 }
+    
+    .reviews { margin-top:20px }
+    .review-card { background:#fff; padding:14px; border-radius:8px; margin-bottom:12px; box-shadow:0 2px 8px rgba(0,0,0,0.08) }
+    .review-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px }
+    .review-user { font-weight:600; color:#333 }
+    .review-date { color:#999; font-size:12px }
+    .review-stars { color:#f4b400; font-size:16px }
+    .review-comment { color:#555; line-height:1.5 }
+    
+    textarea { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:6px; font-family:inherit; resize:vertical }
+    
+    @media (max-width: 768px) {
+      .product-page { 
+        padding: 12px;
+        margin: 16px 10px;
+      }
+      .product-top { 
+        flex-direction: column;
+        gap: 16px;
+      }
+      .product-top img { 
+        width: 100%;
+        max-width: 100%;
+      }
+      .product-meta h1 {
+        font-size: 22px;
+      }
+      .price {
+        font-size: 20px;
+      }
+    }
+    
+    @media (max-width: 520px) {
+      .product-page {
+        padding: 10px;
+        margin: 12px 8px;
+      }
+      .product-top {
+        gap: 12px;
+      }
+      .product-meta h1 {
+        font-size: 20px;
+        word-wrap: break-word;
+      }
+      .price {
+        font-size: 18px;
+      }
+      .actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .actions .btn {
+        margin-right: 0;
+        width: 100%;
+      }
+      .meta {
+        font-size: 14px;
+      }
+      .stars {
+        font-size: 18px;
+      }
+      .star-rating {
+        font-size: 28px;
+      }
+      .review-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+    }
+  </style>
+  {% include 'shared/service_sidebar_assets.html' %}
+</head>
+<body class="agri-with-sidebar agri-site">
+  {% from 'shared/site_topbar.html' import site_topbar with context %}
+  {{ site_topbar(actions=('cart',)) }}
+  <main class="product-page">
+    <a class="site-button site-button--outline" href="{{ url_for('storefront.load_products') if product and product.phone else url_for('storefront.home', force='true') }}">← Back to market</a>
+
+    {% if not product %}
+      <h1 class="site-heading">Product not found</h1>
+      <p>The product you requested could not be found.</p>
+    {% else %}
+      <div class="product-top site-panel">
+        <img src="{{ product.image }}" alt="{{ product.name }}">
+        <div class="product-meta">
+          <h1>{{ product.name }}</h1>
+          {% if product.farmer %}
+            <div class="meta">by {{ product.farmer }}{% if product.location %} • {{ product.location }}{% endif %}</div>
+          {% endif %}
+          
+          <!-- Rating Display -->
+          <div class="rating-display">
+            <span class="stars">{% for i in range(1, 6) %}{% if i <= avg_rating|round|int %}★{% else %}☆{% endif %}{% endfor %}</span>
+            <span class="rating-info">{{ avg_rating }} ({{ total_ratings }} {% if total_ratings == 1 %}review{% else %}reviews{% endif %})</span>
+          </div>
+          
+          <div class="price">₹{{ '%.2f'|format(product.price|float) }}</div>
+          <div class="meta">Unit: {{ product.unit }}</div>
+          {% if user and user.pincode and product.pincode and user.pincode == product.pincode %}
+            <div class="site-chip">
+              30-minute delivery available
+            </div>
+          {% endif %}
+          {% if product.category %}
+            <div class="meta">Category: {{ product.category }}</div>
+          {% endif %}
+
+          <div style="margin-top:14px" class="actions">
+            <button class="site-button" type="button" onclick="addToCart()">Add to cart</button>
+            <a class="site-button site-button--outline" href="{{ url_for('checkout.cart') }}">View cart</a>
+            {% if product.phone %}
+              <a class="site-button site-button--outline" href="tel:{{ product.phone }}">Contact seller</a>
+            {% endif %}
+          </div>
+          <p class="site-status" id="productCartStatus" role="status"></p>
+
+          {% if product.farmer or product.location or product.phone %}
+          <div style="margin-top:18px" class="details">
+            <h3>Details</h3>
+            {% if product.farmer %}
+              <p><strong>Seller:</strong> {{ product.farmer }}</p>
+            {% endif %}
+            {% if product.location %}
+              <p><strong>Location:</strong> {{ product.location }}</p>
+            {% endif %}
+            {% if product.phone %}
+              <p><strong>Phone:</strong> {{ product.phone }}</p>
+            {% endif %}
+            {% if product.Rating %}
+              <p><strong>Rating:</strong> {{ product.Rating }}</p>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      <!-- Rating Section -->
+      <div class="rating-section">
+        <h2>Customer reviews</h2>
+        
+        {% if user and has_purchased %}
+          <div class="rating-form">
+            <h4>{% if user_rating %}Update Your Review{% else %}Write a Review{% endif %}</h4>
+            <p style="color:#666;font-size:14px">You purchased this product. Share your experience!</p>
+            
+            <div class="star-rating" id="starRating" role="group" aria-label="Review rating">
+              {% for stars in range(1, 6) %}
+                <button type="button" data-value="{{ stars }}" aria-label="{{ stars }} {{ 'star' if stars == 1 else 'stars' }}" aria-pressed="false">★</button>
+              {% endfor %}
+            </div>
+            <input type="hidden" id="ratingValue" value="{{ user_rating.rating if user_rating else 0 }}">
+            
+            <div style="margin-top:12px">
+              <label for="commentText">Comment (optional)</label>
+              <textarea id="commentText" rows="4">{{ user_rating.comment if user_rating else '' }}</textarea>
+            </div>
+            
+            <button class="site-button" id="submitReview" type="button" onclick="submitRating()">Submit review</button>
+            <p class="site-status" id="reviewStatus" role="status"></p>
+          </div>
+        {% elif user %}
+          <p style="background:#fff3cd;color:#856404;padding:12px;border-radius:6px">
+            ⚠️ You can only review products you have purchased and received.
+          </p>
+        {% else %}
+          <p style="background:#e3f2fd;color:#1976d2;padding:12px;border-radius:6px">
+            Please <a href="/login.html" style="color:#1976d2;font-weight:600">login</a> to write a review.
+          </p>
+        {% endif %}
+        
+        <!-- Reviews List -->
+        {% if ratings %}
+          <div class="reviews">
+            {% for rating in ratings %}
+              <div class="review-card">
+                <div class="review-header">
+                  <span class="review-user">{{ rating[3] }}</span>
+                  <span class="review-date">{{ rating[2][:10] }}</span>
+                </div>
+                <div class="review-stars">{% for i in range(1, 6) %}{% if i <= rating[0] %}★{% else %}☆{% endif %}{% endfor %}</div>
+                {% if rating[1] %}
+                  <p class="review-comment">{{ rating[1] }}</p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:#999;text-align:center;padding:20px">No reviews yet. Be the first to review!</p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </main>
+
+<script id="product-data" type="application/json">{{ product | tojson | safe }}</script>
+<script>
+const productData = JSON.parse(document.getElementById('product-data').textContent || 'null');
+
+function addToCart(){
+  const status = document.getElementById('productCartStatus');
+  try{
+    const prod = productData;
+    if(!prod) return;
+
+    const raw = localStorage.getItem('cart') || '[]';
+    const cart = JSON.parse(raw);
+    const existing = cart.find(i => String(i.id) === String(prod.id));
+    if(existing){ 
+      existing.qty = (Number(existing.qty) || 1) + 1;
+    }
+    else { 
+      cart.push(Object.assign({}, prod, { qty: 1 })); 
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    window.dispatchEvent(new CustomEvent('agri:cart-changed', { detail: cart }));
+    status.textContent = prod.name + ' added to cart.';
+    status.removeAttribute('data-error');
+  }catch(e){
+    console.error('addToCart error', e);
+    status.textContent = 'Could not add to cart. Please try again.';
+    status.setAttribute('data-error', '');
+  }
+}
+
+// Star rating functionality
+const stars = document.querySelectorAll('.star-rating button');
+const ratingInput = document.getElementById('ratingValue');
+
+if(stars.length > 0) {
+  // Set initial rating
+  const initialRating = parseInt(ratingInput.value) || 0;
+  updateStars(initialRating);
+  
+  stars.forEach(star => {
+    star.addEventListener('click', function() {
+      const value = parseInt(this.dataset.value);
+      ratingInput.value = value;
+      updateStars(value);
+    });
+    
+    star.addEventListener('mouseover', function() {
+      const value = parseInt(this.dataset.value);
+      updateStars(value);
+    });
+  });
+  
+  document.querySelector('.star-rating').addEventListener('mouseleave', function() {
+    const currentValue = parseInt(ratingInput.value) || 0;
+    updateStars(currentValue);
+  });
+}
+
+function updateStars(rating) {
+  stars.forEach((star, index) => {
+    star.classList.toggle('active', index < rating);
+    star.setAttribute('aria-pressed', String(index + 1 === Number(ratingInput.value)));
+  });
+}
+
+async function submitRating() {
+  const status = document.getElementById('reviewStatus');
+  const submit = document.getElementById('submitReview');
+  if (submit.disabled) return;
+  const rating = parseInt(ratingInput.value);
+  const comment = document.getElementById('commentText').value.trim();
+  
+  if(!rating || rating < 1 || rating > 5) {
+    status.textContent = 'Select a star rating before submitting.';
+    status.setAttribute('data-error', '');
+    stars[0].focus();
+    return;
+  }
+  
+  submit.disabled = true;
+  status.textContent = 'Saving review…';
+  status.removeAttribute('data-error');
+  try {
+    const response = await fetch('/api/submit-rating', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        product_id: productData.id,
+        rating: rating,
+        comment: comment
+      })
+    });
+    
+    const data = await response.json();
+    
+    if(data.success) {
+      location.reload();
+    } else {
+      status.textContent = data.message || 'Failed to submit review.';
+      status.setAttribute('data-error', '');
+    }
+  } catch(error) {
+    console.error('Error submitting rating:', error);
+    status.textContent = 'Failed to submit review. Please try again.';
+    status.setAttribute('data-error', '');
+  } finally {
+    submit.disabled = false;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% macro checkout_progress(current) %}
+  <nav aria-label="Checkout progress">
+    <ol class="checkout-progress">
+      <li><a href="{{ url_for('checkout.cart') }}">Cart</a></li>
+      <li aria-hidden="true">→</li>
+      <li{% if current == 'review' %} aria-current="step"{% endif %}>
+        {% if current == 'review' %}Review order{% else %}<a href="{{ url_for('checkout.checkout') }}">Review order</a>{% endif %}
+      </li>
+      <li aria-hidden="true">→</li>
+      <li{% if current == 'payment' %} aria-current="step"{% endif %}>Payment</li>
+    </ol>
+  </nav>
+{% endmacro %}
